@@ -1,0 +1,4 @@
+interface:
+  display_name: "Silicon Dramatic Design"
+  short_description: "Build dramatic sites and preserve content in retrofits"
+  default_prompt: "Use $silicon-dramatic-design to build or retrofit this site with a dramatic minimal visual direction, preserving existing content and verifying the implementation."

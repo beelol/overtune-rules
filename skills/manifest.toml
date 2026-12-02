@@ -1,0 +1,61 @@
+# Global agent skills. Reconciled into ~/.codex/skills and ~/.claude/skills by
+# `ovrt skills sync -g`. Resolved by `id` (stable across renames/moves).
+[[skills]]
+id = "pr-description-writer"
+path = "pr-description-writer"
+enabled = true
+
+[[skills]]
+id = "open-pr"
+path = "open-pr"
+enabled = true
+
+[[skills]]
+id = "review-pr"
+path = "review-pr"
+enabled = true
+
+[[skills]]
+id = "address-pr-review"
+path = "address-pr-review"
+enabled = true
+
+[[skills]]
+id = "visual-review-pr"
+path = "visual-review-pr"
+enabled = true
+
+[[skills]]
+id = "web-regression-audit"
+path = "web-regression-audit"
+enabled = true
+
+[[skills]]
+id = "visual-audit-to-tests"
+path = "visual-audit-to-tests"
+enabled = true
+
+[[skills]]
+id = "ultra-clear-reviewable-review"
+path = "ultra-clear-reviewable-review"
+enabled = true
+
+[[skills]]
+id = "linear-write-ticket"
+path = "linear-write-ticket"
+enabled = true
+
+[[skills]]
+id = "live-regression-report"
+path = "live-regression-report"
+enabled = true
+
+[[skills]]
+id = "feature-ac-workflow"
+path = "feature-ac-workflow"
+enabled = true
+
+[[skills]]
+id = "silicon-dramatic-design"
+path = "silicon-dramatic-design"
+enabled = true
