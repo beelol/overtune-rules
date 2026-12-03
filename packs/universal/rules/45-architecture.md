@@ -1,7 +1,7 @@
 # Feature-Based Architecture
 
 - Organize product code by feature first, not by technical layer first.
-- Keep files that change together close together: UI, state, validation, API calls, tests, and feature-specific helpers should live under the same feature directory when practical.
+- Keep files that change together close together: UI, state, validation, API calls, tests, and feature-specific helpers should live under the same feature directory when practical. Put a feature's tests in a `tests` folder inside that feature, and organize subfeatures the same way, unless the language or repository has its own convention. For example, a Rust crate is the feature, so its tests go in the crate's `tests` folder and mirror `src`.
 - Search for existing code with the same responsibility before adding a new component, helper, service, hook, model, command, or test utility. Reuse or extend the existing local pattern when it fits.
 - Use shared directories only for code that is genuinely reused across multiple features or is intended to become a stable cross-feature primitive.
 - Prefer small, explicit feature modules over broad catch-all folders like `components`, `utils`, or `services`.
@@ -12,3 +12,11 @@
 - Prefer modular files within the existing app structure: put types in their own file, and each component in its own folder with a separate component file and an index file that exports its public API. Follow established local naming and export conventions when they differ.
 - Move complicated component logic into nearby, clearly named functions or hooks in their own files. Keep feature-specific logic beside its component or feature; put reusable utilities in the nearest appropriate utils folder, with focused named files rather than a catch-all file.
 - Apply these boundaries to the work being changed without reorganizing unrelated code or adding empty layers.
+
+# Readable Code
+
+- Write each function so it reads top to bottom as a few plain steps. Put a blank line between steps, not between every statement.
+- Keep method chains to about three simple links, and break longer ones into named values. Do not put branches or several statements in a closure inside a chain. Use a loop, an `if`, a `match`, or an early return instead.
+- Write fallbacks as visible, ordered choices, not a ladder of chained calls. Work values out before passing them to a call or an object, not inside it.
+- Use names that say what a value is when it lives for more than a line or two.
+- Prefer readable code over short code, but do not add one-line wrappers to get there. Follow the repository's formatter.
