@@ -28,6 +28,12 @@ stable for browser autosave. Choose a distinct goal slug for each review.
   the reverse. A comment never counts as a choice by itself.
 - The checker binds each answer to the goal slug and all fields of its question.
   Reordering is fine. Changed text needs a new choice. Import rejects stale or
-  unknown IDs. Export a backup before retiring or merging entries.
-- Browser drafts and exports are unencrypted. Export before moving the page,
-  clearing browser data or handing off. Use only a trusted local browser.
+  unknown IDs. A linked file retains retired rows outside the active scope.
+- With `--repo`, choose the project root's `decisions.local.json`. Only the
+  selected file receives edits. Wait for the saved status before closing.
+  A new browser or a revoked permission can require another grant.
+- Without browser file access, edit `choice` (`yes`, `no`, `comment` or an
+  empty string) and `comment` directly in that file. Leave IDs, questions
+  and revisions intact. Close other editors before resuming the page.
+- Browser drafts, files and optional backups are unencrypted. Use a trusted
+  browser and keep private files untracked.

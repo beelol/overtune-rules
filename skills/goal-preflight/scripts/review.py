@@ -4,6 +4,7 @@ import argparse
 import base64
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import tempfile
@@ -65,12 +66,41 @@ def digest(content):
     return "sha256-" + base64.b64encode(sha256(content.encode()).digest()).decode()
 
 
-def build(data, directory):
+LOCAL = Path("decisions.local.json")
+
+
+def prompt(row):
+    return f"{row['context']} / {row['question']} Yes: {row['yes']} No: {row['no']}"
+
+
+def prepare_file(data):
+    """Create once, never replace an existing decision or unrelated file."""
+    if LOCAL.exists() or LOCAL.is_symlink():
+        validate(data, read(LOCAL), local=True)
+        return
+    entries = {
+        q["id"]: {
+            "question": prompt(q), "choice": "", "comment": "", "revision": q["revision"],
+        } for q in data["questions"]
+    }
+    content = {"format": "goal-decisions-v1", "goal": data["goal"], "answers": entries}
+    with os.fdopen(os.open(LOCAL, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o600),
+                   "w", encoding="utf-8") as out:
+        json.dump(content, out, indent=2, ensure_ascii=False)
+        out.write("\n")
+
+
+def build(data, directory, repo=False):
     html = (ASSETS / "index.html").read_text(encoding="utf-8")
     for name, filename in (("STYLE", "review.css"), ("SCRIPT", "review.js")):
         body = (ASSETS / filename).read_text(encoding="utf-8")
+        if name == "SCRIPT" and repo:
+            body = (ASSETS / "repo.js").read_text(encoding="utf-8") + "\n" + body
         html = html.replace("@" + name + "_HASH@", digest(body))
         html = html.replace("@" + name + "@", body)
+    if repo:
+        prepare_file(data)
+        data = dict(data, repo=True)
     # Keep arbitrary text inert even inside the raw JSON script element.
     payload = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
     html = html.replace("@DATA@", payload)
@@ -89,29 +119,44 @@ def build(data, directory):
     print(f"Built index.html with {len(data['questions'])} questions.")
 
 
-def check(data, export, only=None):
-    if (set(export) != {"format", "goal", "answers"} or export["format"] != "preflight-v1"
+def validate(data, export, local):
+    schema = "goal-decisions-v1" if local else "preflight-v1"
+    if (set(export) != {"format", "goal", "answers"} or export["format"] != schema
             or export["goal"] != data["goal"] or not isinstance(export["answers"], dict)):
         raise ValueError("Wrong goal or answer format.")
     questions = {row["id"]: row for row in data["questions"]}
     answers = export["answers"]
-    if not answers.keys() <= questions.keys() or (only and not set(only) <= questions.keys()):
-        raise ValueError("Unknown decision ID. Reconcile the queue before continuing.")
-    for answer in answers.values():
-        if not isinstance(answer, dict) or set(answer) != {"revision", "choice", "comment"}:
+    fields = {"revision", "choice", "comment"}
+    if local:
+        fields.add("question")
+    for key, answer in answers.items():
+        if not re.fullmatch(r"[A-Z][A-Z0-9]*-[0-9]+", key):
+            raise ValueError("Invalid decision ID.")
+        if not isinstance(answer, dict) or set(answer) != fields:
             raise ValueError("Invalid answer fields.")
+        if local and not isinstance(answer["question"], str):
+            raise ValueError("Invalid question.")
         if (answer["choice"] not in ("yes", "no", "comment", "")
                 or not isinstance(answer["comment"], str) or len(answer["comment"]) > 2000
-                or not isinstance(answer["revision"], str)):
+                or not isinstance(answer["revision"], str)
+                or not re.fullmatch(r"[0-9a-f]{64}", answer["revision"])):
             raise ValueError("Invalid answer value.")
+    return questions, answers
+
+
+def check(data, export, only=None, local=False):
+    questions, answers = validate(data, export, local)
+    # Retired answers remain private history, never part of the active goal.
+    if (not local and not answers.keys() <= questions.keys()) or (only and not set(only) <= questions.keys()):
+        raise ValueError("Unknown decision ID. Reconcile the queue before continuing.")
 
     pending = []
     for key in only or questions:
         row = questions[key]
         answer = answers.get(key)
-        if not answer:
+        if not answer or not (answer["choice"] or answer["comment"]):
             state = "unanswered"
-        elif answer["revision"] != row["revision"]:
+        elif answer["revision"] != row["revision"] or (local and answer["question"] != prompt(row)):
             state = "changed"
         elif answer["choice"] not in ("yes", "no"):
             state = "discussion" if answer["comment"] or answer["choice"] else "unanswered"
@@ -135,10 +180,12 @@ def check(data, export, only=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="mode", required=True)
-    commands.add_parser("build").add_argument("questions", type=Path)
+    page = commands.add_parser("build")
+    page.add_argument("questions", type=Path)
+    page.add_argument("--repo", action="store_true", help="Link to decisions.local.json in the project root")
     gate = commands.add_parser("check")
     gate.add_argument("questions", type=Path)
-    gate.add_argument("answers", type=Path)
+    gate.add_argument("answers", type=Path, nargs="?", help="Optional legacy export; defaults to decisions.local.json")
     gate.add_argument("--only", nargs="+", metavar="ID")
     args = parser.parse_args()
     try:
@@ -146,9 +193,13 @@ def main():
         if args.mode == "build":
             if args.questions.name != "questions.json":
                 raise ValueError("Use questions.json in a private review directory.")
-            build(data, args.questions.parent)
+            build(data, args.questions.parent, args.repo)
             return 0
-        return check(data, read(args.answers), args.only)
+        path = args.answers or LOCAL
+        if path == LOCAL and not path.exists():
+            print("Blocked: missing decisions.local.json. Build the review with --repo.")
+            return 1
+        return check(data, read(path), args.only, local=path.absolute() == LOCAL.absolute())
     except (OSError, UnicodeError, RecursionError):
         parser.error("Could not read or write the local review files.")
     except ValueError as error:

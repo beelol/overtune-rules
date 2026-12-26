@@ -1,7 +1,7 @@
 "use strict";
 
 const byId = id => document.getElementById(id);
-const {goal, title, questions} = JSON.parse(byId("data").textContent);
+const {goal, title, questions, repo} = JSON.parse(byId("data").textContent);
 const index = new Map(questions.map(q => [q.id, q]));
 const storageKey = "preflight-v1:" + goal;
 const buttons = document.querySelectorAll("[data-choice]");
@@ -44,6 +44,10 @@ function packed() {
 }
 
 function persist() {
+  if (repo && linkedFile) {
+    saveFile();
+    return;
+  }
   if (!writable) return;
   try {
     if (localStorage.getItem(storageKey) !== snapshot) {
@@ -55,7 +59,7 @@ function persist() {
     const next = packed();
     localStorage.setItem(storageKey, next);
     snapshot = next;
-    byId("save").textContent = "Saved in this browser";
+    byId("save").textContent = repo ? "Browser draft only" : "Saved in this browser";
   } catch {
     writable = false;
     byId("save").textContent = "Not saved";
@@ -250,7 +254,7 @@ async function importAnswers(event) {
   }
 }
 
-function start() {
+async function start() {
   document.title = title + " | Decisions";
   byId("title").textContent = title;
   byId("progress").max = questions.length;
@@ -262,7 +266,7 @@ function start() {
     snapshot = localStorage.getItem(storageKey);
     if (snapshot) {
       answers = unpack(snapshot);
-      byId("save").textContent = "Saved in this browser";
+      byId("save").textContent = repo ? "Browser draft only" : "Saved in this browser";
     }
     last = index.get(localStorage.getItem(storageKey + ":current"));
   } catch {
@@ -300,6 +304,10 @@ function start() {
   }
   note.oninput = () => remember(state(current) === "changed" ? "" : answers[current.id]?.choice || "");
   show(last || questions[0]);
+  if (repo) {
+    byId("save").textContent = "Browser draft only";
+    await connectFile();
+  }
 }
 
 if (location.protocol === "file:" && window.top === window) {

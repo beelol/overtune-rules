@@ -11,8 +11,8 @@ Constraints: [conditions confirmed with the user]
 Acceptance: [checks that demonstrate the outcome]
 Stop: [missing permissions, changed question, conflict or new material decision]
 
-Before starting, verify the agreed decision set against current sources and
-confirm that the user approved this goal. If anything changed, ask the next
+Before starting, check decisions.local.json against current questions for the
+agreed scope and confirm goal approval. If anything changed, ask the next
 blocking question and wait. Do not treat an answer as authorization to deploy,
 publish, spend money, access secrets or delete data.
 

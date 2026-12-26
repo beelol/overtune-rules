@@ -27,7 +27,7 @@ h1:focus { outline: 0; }
 .solid, .solid:hover:not(:disabled) { background: #184c3f; border-color: #184c3f; color: white; }
 .solid:hover:not(:disabled) { background: #0f3c31; }
 header, .line, footer, header strong, label { display: flex; align-items: center; gap: 10px; }
-header { padding: 14px 28px; border-bottom: 1px solid var(--line); }
+header { padding: 14px 28px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 header strong { font-size: 18px; min-width: 0; }
 #title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mark {
