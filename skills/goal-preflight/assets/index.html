@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- goal-preflight -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '@SCRIPT_HASH@'; style-src '@STYLE_HASH@'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Decisions</title>
+<style>@STYLE@</style>
+</head>
+<body>
+<header>
+  <strong><span class="mark" aria-hidden="true"></span><span id="title"></span></strong>
+  <span class="name">Decisions</span>
+  <span role="status" id="save">Local draft</span>
+  <button id="import">Import</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <button id="export" class="solid">Export answers</button>
+</header>
+<div id="notice" role="alert" hidden></div>
+<div class="workspace">
+  <aside>
+    <div class="tools">
+      <div class="line">
+        <b>Review queue</b>
+        <span id="count"></span>
+      </div>
+      <progress id="progress" aria-label="Decided" value="0"></progress>
+      <input id="search" type="search" placeholder="Search questions or IDs" aria-label="Search questions or IDs">
+      <div class="filters">
+        <select id="topic" aria-label="Topic"><option value="">All topics</option></select>
+        <select id="filter" aria-label="Filter">
+          <option value="">All items</option>
+          <option value="open">Open</option>
+          <option value="decided">Decided</option>
+          <option value="discuss">Discussion</option>
+          <option value="notes">With comments</option>
+          <option value="Default">Defaults</option>
+          <option value="Conflict">Conflicts</option>
+        </select>
+      </div>
+      <button id="browse" aria-expanded="false">Browse questions</button>
+    </div>
+    <nav aria-label="Decisions" id="queue"></nav>
+  </aside>
+  <main>
+    <article hidden id="empty"><h1>No matching questions</h1><button id="reset">Clear filters</button></article>
+    <article id="review">
+      <div class="line meta">
+        <span id="area"></span>
+        <span id="position"></span>
+      </div>
+      <h1 id="prompt" tabindex="-1"></h1>
+      <p id="context"></p>
+      <pre id="example" hidden></pre>
+      <details id="details"><summary>Case notes</summary><p id="detail"></p></details>
+      <div class="line decision"><b>Your decision</b><button class="link" id="clear">Clear choice</button></div>
+      <div class="options" role="group" aria-label="Your decision">
+        <button data-choice="yes"><b>Yes</b><span id="yes"></span></button>
+        <button data-choice="no"><b>No</b><span id="no"></span></button>
+        <button data-choice="comment"><b>Comment</b><span>Leave open for discussion.</span></button>
+      </div>
+      <label for="note">Comment <span id="limit">0 / 2000</span></label>
+      <textarea id="note" maxlength="2000" rows="3" placeholder="Add a condition, an alternative, or a question." autocomplete="off" spellcheck="false"></textarea>
+      <footer>
+        <button id="prev">Previous</button>
+        <button id="next">Next</button>
+        <button id="pending" class="solid">Next open</button>
+      </footer>
+    </article>
+  </main>
+</div>
+<noscript>JavaScript is required to review decisions.</noscript>
+<script type="application/json" id="data">@DATA@</script>
+<script>@SCRIPT@</script>
+</body>
+</html>

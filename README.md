@@ -88,6 +88,10 @@ existing project into linked feature documents, a root README acceptance board,
 and a resumable driver goal. Invoke it as `$feature-ac-workflow` in Codex or
 `/feature-ac-workflow` in Claude Code.
 
+[Goal Preflight](skills/goal-preflight/SKILL.md) builds an offline decision
+queue before a larger goal. Use `$goal-preflight` in Codex or `/goal-preflight`
+in Claude Code. The shared skill contains no project answers or filled goals.
+
 ## License
 
 Licensed under either of:

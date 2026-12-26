@@ -59,3 +59,8 @@ enabled = true
 id = "silicon-dramatic-design"
 path = "silicon-dramatic-design"
 enabled = true
+
+[[skills]]
+id = "goal-preflight"
+path = "goal-preflight"
+enabled = true

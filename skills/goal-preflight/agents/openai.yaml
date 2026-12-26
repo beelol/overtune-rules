@@ -1,0 +1,4 @@
+interface:
+  display_name: "Goal Preflight"
+  short_description: "Review open decisions before starting a larger goal"
+  default_prompt: "Use $goal-preflight to prepare a private decision review for this goal and stop before execution."
